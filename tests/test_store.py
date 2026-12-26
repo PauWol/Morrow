@@ -1,12 +1,14 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from morrow.store import Store
 
 
 def stamp(day_offset: int = 0, hour: int = 12) -> str:
     day = datetime.now().astimezone().date() + timedelta(days=day_offset)
-    zone = datetime.now().astimezone().tzinfo or timezone.utc
-    return datetime(day.year, day.month, day.day, hour, 0, tzinfo=zone).isoformat(timespec="seconds")
+    zone = datetime.now().astimezone().tzinfo or UTC
+    return datetime(day.year, day.month, day.day, hour, 0, tzinfo=zone).isoformat(
+        timespec="seconds"
+    )
 
 
 def test_goal_task_and_completion(tmp_path):
@@ -96,9 +98,9 @@ def test_clear_all_removes_all_data_and_resets_ids(tmp_path):
     store = Store(tmp_path / "test.sqlite3")
     goal_id = store.create_goal("Physics")
     task_id = store.create_task(goal_id, "Review momentum")
-    category_id = store.create_reward_category("Gaming")
+    _ = store.create_reward_category("Gaming")
     timestamp = stamp()
-    store.record_focus_session(task_id, 25 * 60, timestamp, timestamp, True)
+    _ = store.record_focus_session(task_id, 25 * 60, timestamp, timestamp, True)
     assert store.reward_balance_seconds() > 0
 
     store.clear_all()

@@ -5,7 +5,6 @@ import shutil
 import subprocess
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -60,7 +59,7 @@ def test_install_script_installs_standalone_uninstaller(tmp_path: Path):
     desktop_entry = home / ".local/share/applications/org.morrow.morrow.desktop"
     assert desktop_entry.is_file()
     desktop_text = desktop_entry.read_text()
-    assert f'Exec="{str(home)}/.local/bin/morrow-launch"' in desktop_text
+    assert f'Exec="{home!s}/.local/bin/morrow-launch"' in desktop_text
     assert "Icon=org.morrow.morrow" in desktop_text
     assert (home / ".local/bin/morrow-launch").is_file()
     assert (home / ".local/share/icons/hicolor/index.theme").is_file()

@@ -1,6 +1,5 @@
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 QML = (ROOT / "src/morrow/ui/Main.qml").read_text()
 MAIN = (ROOT / "src/morrow/main.py").read_text()
@@ -68,6 +67,7 @@ def test_installer_uses_the_same_wayland_desktop_entry_id():
 
 def test_version_metadata_is_consistent():
     import tomllib
+
     import morrow
 
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())
@@ -146,6 +146,7 @@ def test_settings_provides_self_uninstall_with_explicit_confirmation():
 
 def test_version_metadata_is_0111():
     import tomllib
+
     import morrow
 
     project = tomllib.loads((ROOT / 'pyproject.toml').read_text())

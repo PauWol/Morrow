@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import os
+import sqlite3
 import time
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QObject, Property, QTimer, Signal, Slot
+from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
 
 from .store import Store, local_iso
 
@@ -432,7 +433,9 @@ class AppController(QObject):
             "SELECT COUNT(*) FROM focus_sessions WHERE substr(ended_at, 1, 10) = ?",
             (local_iso()[:10],),
         ).fetchone()[0]
-        duration = self._long_break_duration if today_sessions % 4 == 0 else self._short_break_duration
+        duration = (
+            self._long_break_duration if today_sessions % 4 == 0 else self._short_break_duration
+        )
         self._timer_state = "break"
         self._timer_duration = duration
         self._timer_elapsed = 0.0
@@ -453,7 +456,9 @@ class AppController(QObject):
         self._set_message(f"Learning goal created: {title.strip()}")
 
     @Slot(int, str, str, int)
-    def createTask(self, goal_id: int, title: str, description: str, estimated_minutes: int) -> None:
+    def createTask(
+        self, goal_id: int, title: str, description: str, estimated_minutes: int
+    ) -> None:
         if not title.strip():
             self._set_message("Give the task a clear outcome.")
             return
@@ -467,7 +472,7 @@ class AppController(QObject):
 
     @Slot(int, bool)
     def setTaskCompleted(self, task_id: int, completed: bool) -> None:
-        changed, reward_delta = self.store.set_task_completed(task_id, completed)
+        changed, _ = self.store.set_task_completed(task_id, completed)
         if not changed:
             self._set_message("That task is already in this state.")
             return
@@ -504,7 +509,7 @@ class AppController(QObject):
             return
         try:
             self.store.create_reward_category(name)
-        except Exception as exc:
+        except sqlite3.IntegrityError as exc:
             self._set_message(f"Could not add that reward: {exc}")
             return
         self.refresh()
