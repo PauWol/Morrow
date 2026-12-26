@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "morrow-focus"
+version = "0.1.11"
+description = "A quiet, local-first learning app that turns focused study into earned leisure time."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Morrow contributors" }]
+dependencies = ["PySide6>=6.8,<7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.9", "build>=1.2"]
+
+[project.scripts]
+morrow = "morrow.launcher:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/morrow"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/morrow/ui/Main.qml" = "morrow/ui/Main.qml"
+"src/morrow/ui/PopupActionButton.qml" = "morrow/ui/PopupActionButton.qml"
+"src/morrow/assets/morrow.png" = "morrow/assets/morrow.png"
+"src/morrow/assets/morrow.svg" = "morrow/assets/morrow.svg"
+"src/morrow/assets/icons/16x16.png" = "morrow/assets/icons/16x16.png"
+"src/morrow/assets/icons/24x24.png" = "morrow/assets/icons/24x24.png"
+"src/morrow/assets/icons/32x32.png" = "morrow/assets/icons/32x32.png"
+"src/morrow/assets/icons/48x48.png" = "morrow/assets/icons/48x48.png"
+"src/morrow/assets/icons/64x64.png" = "morrow/assets/icons/64x64.png"
+"src/morrow/assets/icons/96x96.png" = "morrow/assets/icons/96x96.png"
+"src/morrow/assets/icons/128x128.png" = "morrow/assets/icons/128x128.png"
+"src/morrow/assets/icons/256x256.png" = "morrow/assets/icons/256x256.png"
+"src/morrow/assets/icons/512x512.png" = "morrow/assets/icons/512x512.png"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

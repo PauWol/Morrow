@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Morrow
+GenericName=Learning and Focus Tracker
+Comment=Turn focused learning into earned leisure time
+Exec=morrow
+Icon=org.morrow.morrow
+Terminal=false
+Categories=Education;Utility;Qt;
+StartupNotify=true
+StartupWMClass=org.morrow.morrow
+X-KDE-StartupWMClass=org.morrow.morrow
+Keywords=learning;study;pomodoro;focus;goals;rewards;
