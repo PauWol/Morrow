@@ -74,10 +74,10 @@ The reward bank is a personal agreement, not an application blocker. Morrow does
 
 ### Install from a Git checkout or source archive
 
-Clone the repository (replace `OWNER` with the GitHub account or organization that hosts the repository):
+Clone the repository:
 
 ```bash
-git clone https://github.com/OWNER/morrow.git
+git clone https://github.com/PauWol/Morrow.git
 cd morrow
 ./install.sh
 ```
@@ -256,29 +256,6 @@ Other current constraints:
 - The app is designed for Linux desktops; Windows and macOS are not supported targets.
 
 See [CHANGELOG.md](CHANGELOG.md) for release history and [DESIGN.md](DESIGN.md) for the visual and interaction principles.
-
-## Publish this project on GitHub
-
-1. Create a new, empty repository on GitHub named `morrow` (do not pre-create a README, license or `.gitignore`; those files are already included here).
-2. From the project root, initialize Git and push the source:
-
-   ```bash
-   git init -b main
-   git add .
-   git commit -m "Initial Morrow 0.1.11 project"
-   git remote add origin https://github.com/OWNER/morrow.git
-   git push -u origin main
-   ```
-
-   Replace `OWNER` with your GitHub username or organization. The `CI` workflow starts automatically for pushes to `main` and pull requests.
-3. To publish the current source as a GitHub release, create and push a version tag:
-
-   ```bash
-   git tag -a v0.1.11 -m "Morrow 0.1.11"
-   git push origin v0.1.11
-   ```
-
-   Create the GitHub Release from that tag and attach any source archives or Linux packages you build for the release.
 
 ## Contributing
 
