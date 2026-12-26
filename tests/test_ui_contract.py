@@ -1,4 +1,8 @@
+import tomllib
 from pathlib import Path
+
+import morrow
+
 
 ROOT = Path(__file__).resolve().parents[1]
 QML = (ROOT / "src/morrow/ui/Main.qml").read_text()
@@ -66,12 +70,8 @@ def test_installer_uses_the_same_wayland_desktop_entry_id():
 
 
 def test_version_metadata_is_consistent():
-    import tomllib
-
-    import morrow
-
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())
-    assert project["project"]["version"] == "0.1.11"
+    assert project["project"]["version"] == "0.1.12"
     assert morrow.__version__ == project["project"]["version"]
 
 
@@ -144,14 +144,10 @@ def test_settings_provides_self_uninstall_with_explicit_confirmation():
     assert 'text: "Command line: ~/.local/bin/morrow-uninstall --delete-data"' in QML
 
 
-def test_version_metadata_is_0111():
-    import tomllib
-
-    import morrow
-
+def test_version_metadata_is_0112():
     project = tomllib.loads((ROOT / 'pyproject.toml').read_text())
-    assert project['project']['version'] == '0.1.11'
-    assert morrow.__version__ == '0.1.11'
+    assert project['project']['version'] == '0.1.12'
+    assert morrow.__version__ == '0.1.12'
 
 
 def test_popup_actions_keep_hover_feedback():
@@ -253,3 +249,22 @@ def test_all_page_changes_use_the_single_navigation_path():
     assert assignments == ["window.currentPage = nextPage"]
     for page in range(5):
         assert f'onActivated: window.navigateToPage({page})' in QML
+
+
+def test_audio_reminders_are_persistently_configurable_in_settings():
+    assert 'def audioRemindersEnabled(self) -> bool:' in (ROOT / "src/morrow/controller.py").read_text()
+    assert '"audio/remindersEnabled", True, type=bool' in (ROOT / "src/morrow/controller.py").read_text()
+    assert 'self._settings.setValue("audio/remindersEnabled", enabled)' in (ROOT / "src/morrow/controller.py").read_text()
+    assert 'objectName: "audioRemindersSwitch"' in QML
+    assert 'onToggled: app.setAudioRemindersEnabled(checked)' in QML
+    assert "5-minute heads-up" in QML
+
+
+def test_audio_reminders_are_connected_to_timer_state_transitions():
+    controller = (ROOT / "src/morrow/controller.py").read_text()
+    audio = (ROOT / "src/morrow/audio.py").read_text()
+    assert "due_timer_cues(" in controller
+    assert 'self._play_audio_cue("focus_complete")' in controller
+    assert 'self._play_audio_cue("break_complete")' in controller
+    assert "QSoundEffect" in audio
+    assert "statusChanged.connect" in audio

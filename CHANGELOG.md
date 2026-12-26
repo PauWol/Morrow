@@ -1,11 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.1.12
 
-- Made `install.sh` a self-bootstrapping installer: `curl | bash` clones Morrow into `~/.local/opt/morrow` and runs the same installation path as a local checkout.
-- Re-running the bootstrap installer fast-forwards the existing managed Git checkout, preserves local app data and refuses to overwrite a dirty or unrelated checkout.
-- Added an integration test covering stdin bootstrap, first install, fast-forward update and project paths containing spaces.
+### Added
+- Optional gentle audio reminders for focus and reward timers: five-minute heads-up, one-minute warning, and completion chimes.
+- A distinct break-complete chime so users know when to return without watching the timer.
+- Persistent **Settings → Audio reminders** toggle; audio reminders are enabled by default and can be disabled at any time.
+- Original, locally packaged WAV cues; playback works while Morrow is hidden in the system tray and fails silently if audio output is unavailable.
 
+### Changed
+- Timer reminders trigger only when a running timer crosses a threshold; pausing, resuming, or waking after a long system suspend does not replay a stack of missed warnings.
+- Bumped application version to 0.1.12.
 
 ## 0.1.11
 

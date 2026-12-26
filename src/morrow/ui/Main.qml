@@ -1221,6 +1221,59 @@ ApplicationWindow {
                         Rectangle { Layout.fillWidth: true; height: 1; color: colors.line }
                         ColumnLayout {
                             Layout.fillWidth: true
+                            spacing: 9
+                            Text { text: "Audio reminders"; color: colors.ink; font.family: "Noto Serif"; font.pixelSize: 21 }
+                            Text {
+                                text: "Gentle chimes let you know when a focus block or break is nearly finished, so you can keep your attention on your work instead of watching the timer."
+                                color: colors.muted; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true
+                            }
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 14
+                                Text {
+                                    text: "Play audio reminders"
+                                    color: colors.ink; font.pixelSize: 12
+                                    Layout.fillWidth: true
+                                }
+                                Switch {
+                                    id: audioRemindersSwitch
+                                    objectName: "audioRemindersSwitch"
+                                    focusPolicy: Qt.TabFocus
+                                    Accessible.name: "Play audio reminders"
+                                    checked: app.audioRemindersEnabled
+                                    onToggled: app.setAudioRemindersEnabled(checked)
+                                    indicator: Rectangle {
+                                        x: 0
+                                        y: (audioRemindersSwitch.height - 25) / 2
+                                        implicitWidth: 46
+                                        implicitHeight: 25
+                                        radius: 13
+                                        color: audioRemindersSwitch.checked ? colors.sage : "#E7DED2"
+                                        border.color: audioRemindersSwitch.checked ? colors.sage : "#CFC2B3"
+                                        border.width: 1
+                                        Rectangle {
+                                            width: 19; height: 19; radius: 10
+                                            y: 2
+                                            x: audioRemindersSwitch.checked ? 24 : 2
+                                            color: colors.paper
+                                            border.color: "#D8CEC2"
+                                            border.width: 0.6
+                                            Behavior on x { NumberAnimation { duration: 130 } }
+                                        }
+                                    }
+                                    contentItem: Item { }
+                                    Layout.preferredWidth: 46
+                                    Layout.preferredHeight: 30
+                                }
+                            }
+                            Text {
+                                text: "5-minute heads-up · 1-minute warning · focus complete · break complete. Works while Morrow is in the system tray."
+                                color: colors.faint; font.pixelSize: 11; wrapMode: Text.Wrap; Layout.fillWidth: true
+                            }
+                        }
+                        Rectangle { Layout.fillWidth: true; height: 1; color: colors.line }
+                        ColumnLayout {
+                            Layout.fillWidth: true
                             spacing: 8
                             Text { text: "System tray"; color: colors.ink; font.family: "Noto Serif"; font.pixelSize: 21 }
                             Text {

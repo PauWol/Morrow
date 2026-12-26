@@ -82,3 +82,7 @@ Do not add gradients, glow, glass, neon colors, or decorative shadows. Use color
 - Keep primary text dark on light surfaces and use muted text only for secondary information.
 - Keep controls reachable with keyboard navigation and do not rely on color alone for selected or completed state.
 - Prefer stillness over animation; this is a focus tool.
+
+## Audio reminders
+
+Audio cues are brief, original WAV chimes rather than spoken messages. They are intentionally limited to useful transitions: five minutes remaining, one minute remaining, focus-block completion and break completion. The user can disable them in Settings. No tick sounds or repeated prompts are used.

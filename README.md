@@ -12,11 +12,11 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-765744.svg"></a>
   <img alt="Platform: Linux" src="https://img.shields.io/badge/platform-Linux-5D6A53.svg">
   <img alt="Python: 3.11+" src="https://img.shields.io/badge/python-3.11%2B-765744.svg">
-  <img alt="Version: 0.1.11" src="https://img.shields.io/badge/version-0.1.11-6D6259.svg">
+  <img alt="Version: 0.1.12" src="https://img.shields.io/badge/version-0.1.12-6D6259.svg">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/dashboard.png" alt="Morrow's cappuccino-themed Today dashboard" width="900">
+  <img src="docs/screenshots/dashboard.webp" alt="Morrow's cappuccino-themed Today dashboard" width="900">
 </p>
 
 Morrow helps you make progress on meaningful learning goals without turning productivity into another noisy game. Plan small tasks, complete focused study blocks, and earn time for activities you choose. Your goals, sessions and reward balance stay on your device.
@@ -33,13 +33,21 @@ Morrow helps you make progress on meaningful learning goals without turning prod
 
 ### Focus sessions and breaks
 
-| Preset    |      Focus | Short break |
-| --------- | ---------: | ----------: |
-| Classic   | 25 minutes |   5 minutes |
-| Deep work | 50 minutes |  10 minutes |
-| Steady    | 40 minutes |   8 minutes |
+| Preset | Focus | Short break |
+| --- | ---: | ---: |
+| Classic | 25 minutes | 5 minutes |
+| Deep work | 50 minutes | 10 minutes |
+| Steady | 40 minutes | 8 minutes |
 
 A longer 20-minute break follows every fourth completed focus block. Morrow records elapsed focus time with a monotonic timer so system-clock changes do not distort a session.
+
+### Audio reminders
+
+- Gentle audio cues at five minutes and one minute before a focus block ends.
+- A distinct sound when a focus block completes and when a break ends.
+- Reminders continue while Morrow is hidden in the system tray.
+- Audio reminders can be disabled in **Settings → Audio reminders** and the preference is saved locally.
+- Sounds are short, original WAV chimes. Morrow does not use speech, notifications for every timer tick, or network audio.
 
 ### Earned leisure time
 
@@ -61,7 +69,7 @@ The reward bank is a personal agreement, not an application blocker. Morrow does
 - Closing the main window during an active session hides it to the tray when the desktop provides a system tray.
 - Cappuccino-inspired light theme with a deliberately quiet focus interface.
 - Keyboard navigation and shortcuts for the five main pages.
-- Settings page with a typed-confirmation reset and self-uninstall options.
+- Settings page with configurable audio reminders, a typed-confirmation reset and self-uninstall options.
 
 ## Installation
 
@@ -155,26 +163,26 @@ The helper asks for confirmation unless explicitly invoked with `--yes`. No `sud
 
 ### Keyboard shortcuts
 
-| Shortcut | Action                                                     |
-| -------- | ---------------------------------------------------------- |
-| `Ctrl+1` | Today                                                      |
-| `Ctrl+2` | Learning plan                                              |
-| `Ctrl+3` | Reward time                                                |
-| `Ctrl+4` | Your progress                                              |
-| `Ctrl+5` | Settings                                                   |
-| `Esc`    | Dismiss the focus dialog without stopping the active timer |
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+1` | Today |
+| `Ctrl+2` | Learning plan |
+| `Ctrl+3` | Reward time |
+| `Ctrl+4` | Your progress |
+| `Ctrl+5` | Settings |
+| `Esc` | Dismiss the focus dialog without stopping the active timer |
 
 ## Data and privacy
 
 Morrow is local-first. The application does not require an account, telemetry, a hosted service or external API. Runtime learning data is stored locally in SQLite.
 
-| Data                                | Default location                   |
-| ----------------------------------- | ---------------------------------- |
-| Learning database and reward ledger | `~/.local/share/morrow/`           |
-| Configuration and install record    | `~/.config/morrow/`                |
-| Cache                               | `~/.cache/morrow/`                 |
-| Startup log                         | `~/.local/state/morrow/morrow.log` |
-| Launcher and uninstaller            | `~/.local/bin/`                    |
+| Data | Default location |
+| --- | --- |
+| Learning database and reward ledger | `~/.local/share/morrow/` |
+| Configuration and install record | `~/.config/morrow/` |
+| Cache | `~/.cache/morrow/` |
+| Startup log | `~/.local/state/morrow/morrow.log` |
+| Launcher and uninstaller | `~/.local/bin/` |
 
 Morrow respects the corresponding XDG environment variables (`XDG_DATA_HOME`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME` and `XDG_STATE_HOME`). Back up the data directory before reinstalling, testing destructive reset actions or changing builds. The **Danger Zone** reset requires typing `RESET`.
 
@@ -259,7 +267,7 @@ morrow/
 ├── packaging/               # Desktop entry, launcher and hicolor theme
 ├── src/morrow/
 │   ├── ui/                  # Qt Quick / QML interface
-│   ├── assets/              # Packaged app icons
+│   ├── assets/              # App icons and local WAV reminder cues
 │   ├── controller.py        # UI-facing application logic
 │   ├── launcher.py          # Python startup bootstrap
 │   ├── main.py              # Qt application entry point

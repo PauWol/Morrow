@@ -6,8 +6,9 @@ import time
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import Property, QObject, QTimer, Signal, Slot
+from PySide6.QtCore import Property, QObject, QSettings, QTimer, Signal, Slot
 
+from .audio import AudioCuePlayer, due_timer_cues
 from .store import Store, local_iso
 
 
@@ -20,6 +21,7 @@ class AppController(QObject):
     trayNoticeRequested = Signal(str, str)
     trayAvailabilityChanged = Signal()
     uninstallRequested = Signal(bool)
+    settingsChanged = Signal()
 
     def __init__(self, store: Store | None = None) -> None:
         super().__init__()
@@ -39,6 +41,12 @@ class AppController(QObject):
         self._reward_category_name = ""
         self._last_message = ""
         self._tray_available = False
+        self._settings = QSettings()
+        self._audio_reminders_enabled = self._settings.value(
+            "audio/remindersEnabled", True, type=bool
+        )
+        self._audio_player = AudioCuePlayer(self)
+        self._last_tick_remaining = self._timer_duration
         self._timer = QTimer(self)
         self._timer.setInterval(1000)
         self._timer.timeout.connect(self._tick)
@@ -136,6 +144,21 @@ class AppController(QObject):
     def trayAvailable(self) -> bool:
         return self._tray_available
 
+    @Property(bool, notify=settingsChanged)
+    def audioRemindersEnabled(self) -> bool:
+        return self._audio_reminders_enabled
+
+    @Slot(bool)
+    def setAudioRemindersEnabled(self, enabled: bool) -> None:
+        enabled = bool(enabled)
+        if self._audio_reminders_enabled == enabled:
+            return
+        self._audio_reminders_enabled = enabled
+        if not enabled:
+            self._audio_player.cancel_pending()
+        self._settings.setValue("audio/remindersEnabled", enabled)
+        self.settingsChanged.emit()
+
     @Property(bool, constant=True)
     def uninstallAvailable(self) -> bool:
         helper = Path.home() / ".local" / "bin" / "morrow-uninstall"
@@ -192,6 +215,7 @@ class AppController(QObject):
         self._timer_duration = self._focus_duration
         self._timer_elapsed = 0.0
         self._remaining = self._timer_duration
+        self._last_tick_remaining = self._timer_duration
         self._session_started_at = local_iso()
         self._resume_started = time.monotonic()
         self._timer_running = True
@@ -217,6 +241,7 @@ class AppController(QObject):
         self._timer_duration = max(1, minutes) * 60
         self._timer_elapsed = 0.0
         self._remaining = self._timer_duration
+        self._last_tick_remaining = self._timer_duration
         self._resume_started = time.monotonic()
         self._timer_running = True
         self._timer.start()
@@ -307,6 +332,7 @@ class AppController(QObject):
         self._timer_duration = self._focus_duration
         self._timer_elapsed = 0.0
         self._remaining = self._focus_duration
+        self._last_tick_remaining = self._focus_duration
         self._session_started_at = ""
         self._reward_category_id = -1
         self._reward_category_name = ""
@@ -367,22 +393,35 @@ class AppController(QObject):
             elapsed += time.monotonic() - self._resume_started
         return max(0, int(elapsed))
 
+    def _play_audio_cue(self, cue_name: str) -> None:
+        if self._audio_reminders_enabled:
+            self._audio_player.play(cue_name)
+
     def _tick(self) -> None:
         remaining = self.remainingSeconds
+        for cue_name in due_timer_cues(
+            self._timer_state, self._last_tick_remaining, remaining
+        ):
+            self._play_audio_cue(cue_name)
+        self._last_tick_remaining = remaining
+
         if remaining <= 0:
             self._timer.stop()
             self._timer_running = False
             if self._timer_state == "focus":
+                self._play_audio_cue("focus_complete")
                 elapsed = self._timer_duration
                 self._save_focus(elapsed, completed_block=True)
                 self._begin_break()
             elif self._timer_state == "break":
+                self._play_audio_cue("break_complete")
                 self._timer_state = "idle"
                 self._timer_duration = self._focus_duration
                 self._remaining = self._focus_duration
                 self._timer_elapsed = 0.0
                 self._set_message("Break complete. Return when you feel ready.")
             elif self._timer_state == "reward":
+                self._play_audio_cue("focus_complete")
                 self._timer_state = "idle"
                 self._timer_duration = self._focus_duration
                 self._remaining = self._focus_duration
@@ -433,13 +472,12 @@ class AppController(QObject):
             "SELECT COUNT(*) FROM focus_sessions WHERE substr(ended_at, 1, 10) = ?",
             (local_iso()[:10],),
         ).fetchone()[0]
-        duration = (
-            self._long_break_duration if today_sessions % 4 == 0 else self._short_break_duration
-        )
+        duration = self._long_break_duration if today_sessions % 4 == 0 else self._short_break_duration
         self._timer_state = "break"
         self._timer_duration = duration
         self._timer_elapsed = 0.0
         self._remaining = duration
+        self._last_tick_remaining = duration
         self._resume_started = time.monotonic()
         self._timer_running = True
         self._timer.start()
@@ -456,9 +494,7 @@ class AppController(QObject):
         self._set_message(f"Learning goal created: {title.strip()}")
 
     @Slot(int, str, str, int)
-    def createTask(
-        self, goal_id: int, title: str, description: str, estimated_minutes: int
-    ) -> None:
+    def createTask(self, goal_id: int, title: str, description: str, estimated_minutes: int) -> None:
         if not title.strip():
             self._set_message("Give the task a clear outcome.")
             return
