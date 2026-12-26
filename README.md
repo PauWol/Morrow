@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/dashboard.webp" alt="Morrow's cappuccino-themed Today dashboard" width="900">
+  <img src="docs/screenshots/dashboard.png" alt="Morrow's cappuccino-themed Today dashboard" width="900">
 </p>
 
 Morrow helps you make progress on meaningful learning goals without turning productivity into another noisy game. Plan small tasks, complete focused study blocks, and earn time for activities you choose. Your goals, sessions and reward balance stay on your device.
