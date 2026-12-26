@@ -26,7 +26,7 @@ def due_timer_cues(state: str, previous_seconds: int, remaining_seconds: int) ->
         return ()
 
     cues: list[str] = []
-    if state == "focus" and previous > 5 * 60 >= remaining and remaining > 60:
+    if state == "focus" and previous > 5 * 60 >= remaining > 60:
         cues.append("heads_up")
     if previous > 60 >= remaining:
         cues.append("one_minute")

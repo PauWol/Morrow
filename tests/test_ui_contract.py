@@ -3,7 +3,6 @@ from pathlib import Path
 
 import morrow
 
-
 ROOT = Path(__file__).resolve().parents[1]
 QML = (ROOT / "src/morrow/ui/Main.qml").read_text()
 MAIN = (ROOT / "src/morrow/main.py").read_text()
