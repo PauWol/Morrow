@@ -159,3 +159,128 @@ def test_desktop_launches_through_diagnostic_wrapper_and_hicolor_theme():
     assert 'unset QT_PLUGIN_PATH QT_QPA_PLATFORM_PLUGIN_PATH QT_QPA_PLATFORMTHEME' in launch_wrapper
     assert 'unset QML2_IMPORT_PATH QML_IMPORT_PATH PYTHONHOME PYTHONPATH' in launch_wrapper
     assert 'LOG_FILE="$LOG_DIR/morrow.log"' in launch_wrapper
+
+
+def _make_fake_uv(fake_bin: Path) -> None:
+    fake_bin.mkdir(parents=True, exist_ok=True)
+    fake_uv = fake_bin / "uv"
+    fake_uv.write_text(
+        "#!/usr/bin/env bash\n"
+        "set -euo pipefail\n"
+        "if [[ \"$1\" == \"venv\" ]]; then\n"
+        "  mkdir -p .venv/bin\n"
+        "  printf '#!/usr/bin/env bash\\nexit 0\\n' > .venv/bin/morrow\n"
+        "  chmod +x .venv/bin/morrow\n"
+        "fi\n"
+    )
+    fake_uv.chmod(0o755)
+
+
+def test_stdin_installer_bootstraps_and_reuses_managed_checkout(tmp_path: Path):
+    git = shutil.which("git")
+    if git is None:
+        import pytest
+
+        pytest.skip("git is required for the bootstrap installer test")
+
+    remote = tmp_path / "morrow-remote.git"
+    source = tmp_path / "morrow-source"
+    shutil.copytree(
+        ROOT,
+        source,
+        ignore=shutil.ignore_patterns(
+            ".git", ".venv", ".pytest_cache", "__pycache__", "dist", "build"
+        ),
+    )
+
+    subprocess.run([git, "init", "--bare", str(remote)], check=True, capture_output=True)
+    subprocess.run([git, "init", str(source)], check=True, capture_output=True)
+    subprocess.run(
+        [git, "-C", str(source), "checkout", "-b", "main"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run([git, "-C", str(source), "config", "user.name", "Morrow Test"], check=True)
+    subprocess.run(
+        [git, "-C", str(source), "config", "user.email", "morrow-test@example.invalid"],
+        check=True,
+    )
+    subprocess.run([git, "-C", str(source), "add", "-A"], check=True)
+    subprocess.run(
+        [git, "-C", str(source), "commit", "-m", "test fixture"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        [git, "-C", str(source), "remote", "add", "origin", str(remote)],
+        check=True,
+    )
+    subprocess.run(
+        [git, "-C", str(source), "push", "-u", "origin", "main"],
+        check=True,
+        capture_output=True,
+    )
+
+    home = tmp_path / "home with spaces"
+    home.mkdir()
+    install_dir = home / ".local/opt/morrow with spaces"
+    config_home = home / ".config-morrow"
+    data_home = home / ".data-morrow"
+    fake_bin = tmp_path / "fake-bin"
+    _make_fake_uv(fake_bin)
+
+    env = os.environ.copy()
+    env.update(
+        {
+            "HOME": str(home),
+            "XDG_CONFIG_HOME": str(config_home),
+            "XDG_DATA_HOME": str(data_home),
+            "MORROW_REPOSITORY_URL": remote.as_uri(),
+            "MORROW_INSTALL_DIR": str(install_dir),
+            "PATH": f"{fake_bin}:{env['PATH']}",
+        }
+    )
+    bootstrap_script = (ROOT / "install.sh").read_text()
+
+    # No script filename means Bash received the installer on stdin (curl | bash).
+    subprocess.run(
+        ["bash"],
+        input=bootstrap_script,
+        cwd=home,
+        env=env,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+    assert (install_dir / ".git").is_dir()
+    assert Path(config_home / "morrow/install-root").read_text().strip() == str(install_dir)
+    assert (home / ".local/bin/morrow-uninstall").is_file()
+    assert (home / ".local/bin/morrow-launch").is_file()
+    assert (home / ".local/share/applications/org.morrow.morrow.desktop").is_file()
+
+    # Publish a new commit and run the same stdin installer again. It should
+    # fast-forward the managed checkout rather than cloning a second copy.
+    (source / "bootstrap-update-marker.txt").write_text("updated\n")
+    subprocess.run([git, "-C", str(source), "add", "bootstrap-update-marker.txt"], check=True)
+    subprocess.run(
+        [git, "-C", str(source), "commit", "-m", "test bootstrap update"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        [git, "-C", str(source), "push", "origin", "main"],
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["bash"],
+        input=bootstrap_script,
+        cwd=home,
+        env=env,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert (install_dir / "bootstrap-update-marker.txt").read_text() == "updated\n"
+    assert Path(config_home / "morrow/install-root").read_text().strip() == str(install_dir)

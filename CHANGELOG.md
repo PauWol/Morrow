@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Made `install.sh` a self-bootstrapping installer: `curl | bash` clones Morrow into `~/.local/opt/morrow` and runs the same installation path as a local checkout.
+- Re-running the bootstrap installer fast-forwards the existing managed Git checkout, preserves local app data and refuses to overwrite a dirty or unrelated checkout.
+- Added an integration test covering stdin bootstrap, first install, fast-forward update and project paths containing spaces.
+
+
 ## 0.1.11
 
 - Fixed sidebar page-selection flicker by making the active-page border derive from `currentPage`, not the previously focused navigation button.

@@ -33,11 +33,11 @@ Morrow helps you make progress on meaningful learning goals without turning prod
 
 ### Focus sessions and breaks
 
-| Preset | Focus | Short break |
-| --- | ---: | ---: |
-| Classic | 25 minutes | 5 minutes |
-| Deep work | 50 minutes | 10 minutes |
-| Steady | 40 minutes | 8 minutes |
+| Preset    |      Focus | Short break |
+| --------- | ---------: | ----------: |
+| Classic   | 25 minutes |   5 minutes |
+| Deep work | 50 minutes |  10 minutes |
+| Steady    | 40 minutes |   8 minutes |
 
 A longer 20-minute break follows every fourth completed focus block. Morrow records elapsed focus time with a monotonic timer so system-clock changes do not distort a session.
 
@@ -65,34 +65,61 @@ The reward bank is a personal agreement, not an application blocker. Morrow does
 
 ## Installation
 
+### Quick install (CachyOS / Arch Linux)
+
+Install Morrow with one command:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/PauWol/Morrow/main/install.sh | bash
+```
+
+The bootstrap installer downloads the latest source from GitHub into `~/.local/opt/morrow`, creates an isolated Python environment, installs Morrow and registers the KDE application launcher, icon and standalone uninstaller.
+
+> **Review before running:** This command downloads and executes the install script. You can [inspect install.sh first](https://github.com/PauWol/Morrow/blob/main/install.sh).
+
 ### Requirements
 
 - Linux desktop. Morrow is primarily developed for CachyOS/Arch Linux and KDE Plasma.
 - Python 3.11 or newer.
-- Internet access for the first installation to download Python dependencies.
-- A working Qt 6 / PySide6 environment. The installer creates an isolated virtual environment and installs PySide6 automatically.
+- `curl` and `git` for the one-line installation.
+- Internet access for the initial installation and Python dependencies.
 
-### Install from a Git checkout or source archive
+The installer uses [`uv`](https://docs.astral.sh/uv/) when available, otherwise it falls back to Python's built-in `venv` and `pip`.
 
-Clone the repository:
+### Manual installation
+
+If you prefer to manage the checkout yourself:
 
 ```bash
-git clone https://github.com/PauWol/Morrow.git
-cd morrow
+git clone https://github.com/PauWol/Morrow.git "$HOME/.local/opt/morrow"
+cd "$HOME/.local/opt/morrow"
 ./install.sh
 ```
 
-You can also download and extract a source ZIP from the GitHub **Code → Download ZIP** menu, then run `./install.sh` from the extracted project directory.
+You can also download and extract a source ZIP from the GitHub **Code → Download ZIP** menu, then run `./install.sh` from the extracted project directory. When run from a checkout or source archive, the installer installs that local copy instead of cloning another one.
 
-The installer:
+### Updating
 
-1. Creates a project-local `.venv` and installs Morrow with PySide6.
-2. Installs a stable launcher at `~/.local/bin/morrow-launch`.
-3. Installs a standalone uninstaller at `~/.local/bin/morrow-uninstall`.
-4. Registers a KDE/XDG desktop entry and the Morrow icon in the user-local hicolor theme.
-5. Records the project and data locations so Morrow can update or uninstall itself later.
+For a Git checkout installed with the quick installer:
 
-The installer uses [`uv`](https://docs.astral.sh/uv/) when available, otherwise it falls back to Python's built-in `venv` and `pip`.
+```bash
+cd "$HOME/.local/opt/morrow"
+git pull --ff-only
+./install.sh
+```
+
+Alternatively, rerun the one-line quick installer. It detects the recorded Git checkout, fast-forwards it from `main`, and reinstalls the app without touching your learning data.
+
+If the checkout contains local changes, the installer stops rather than overwriting them. Commit or stash your changes before updating.
+
+### What the installer does
+
+1. Clones Morrow into `~/.local/opt/morrow`, or updates the existing managed Git checkout.
+2. Creates a project-local `.venv` and installs Morrow with PySide6.
+3. Installs a stable launcher at `~/.local/bin/morrow-launch`.
+4. Installs a standalone uninstaller at `~/.local/bin/morrow-uninstall`.
+5. Registers a KDE/XDG desktop entry and the Morrow icon in the user-local hicolor theme.
+6. Records the project and data locations so Morrow can update or uninstall itself later.
 
 Launch Morrow from the desktop application menu or run:
 
@@ -128,26 +155,26 @@ The helper asks for confirmation unless explicitly invoked with `--yes`. No `sud
 
 ### Keyboard shortcuts
 
-| Shortcut | Action |
-| --- | --- |
-| `Ctrl+1` | Today |
-| `Ctrl+2` | Learning plan |
-| `Ctrl+3` | Reward time |
-| `Ctrl+4` | Your progress |
-| `Ctrl+5` | Settings |
-| `Esc` | Dismiss the focus dialog without stopping the active timer |
+| Shortcut | Action                                                     |
+| -------- | ---------------------------------------------------------- |
+| `Ctrl+1` | Today                                                      |
+| `Ctrl+2` | Learning plan                                              |
+| `Ctrl+3` | Reward time                                                |
+| `Ctrl+4` | Your progress                                              |
+| `Ctrl+5` | Settings                                                   |
+| `Esc`    | Dismiss the focus dialog without stopping the active timer |
 
 ## Data and privacy
 
 Morrow is local-first. The application does not require an account, telemetry, a hosted service or external API. Runtime learning data is stored locally in SQLite.
 
-| Data | Default location |
-| --- | --- |
-| Learning database and reward ledger | `~/.local/share/morrow/` |
-| Configuration and install record | `~/.config/morrow/` |
-| Cache | `~/.cache/morrow/` |
-| Startup log | `~/.local/state/morrow/morrow.log` |
-| Launcher and uninstaller | `~/.local/bin/` |
+| Data                                | Default location                   |
+| ----------------------------------- | ---------------------------------- |
+| Learning database and reward ledger | `~/.local/share/morrow/`           |
+| Configuration and install record    | `~/.config/morrow/`                |
+| Cache                               | `~/.cache/morrow/`                 |
+| Startup log                         | `~/.local/state/morrow/morrow.log` |
+| Launcher and uninstaller            | `~/.local/bin/`                    |
 
 Morrow respects the corresponding XDG environment variables (`XDG_DATA_HOME`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME` and `XDG_STATE_HOME`). Back up the data directory before reinstalling, testing destructive reset actions or changing builds. The **Danger Zone** reset requires typing `RESET`.
 
